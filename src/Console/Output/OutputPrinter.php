@@ -130,19 +130,19 @@ final class OutputPrinter
     public function success(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [OK] ' . $text, Color::GREEN));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [OK] ', $text), Color::GREEN));
     }
 
     public function warning(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [WARNING] ' . $text, Color::YELLOW));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [WARNING] ', $text), Color::YELLOW));
     }
 
     public function error(string $text): void
     {
         $this->newline();
-        $this->writeln($this->outputColorizer->color(' [ERROR] ' . $text, Color::RED));
+        $this->writeln($this->outputColorizer->color($this->prefixLines(' [ERROR] ', $text), Color::RED));
     }
 
     /**
@@ -177,5 +177,24 @@ final class OutputPrinter
         }
 
         fwrite(STDOUT, $text);
+    }
+
+    /**
+     * Indent continuation lines to align under the text after the prefix
+     */
+    private function prefixLines(string $prefix, string $text): string
+    {
+        $lines = explode("\n", str_replace("\r\n", "\n", $text));
+        $indent = str_repeat(' ', strlen($prefix));
+
+        foreach ($lines as $key => $line) {
+            if ($key === 0 || $line === '') {
+                continue;
+            }
+
+            $lines[$key] = $indent . $line;
+        }
+
+        return $prefix . implode("\n", $lines);
     }
 }
