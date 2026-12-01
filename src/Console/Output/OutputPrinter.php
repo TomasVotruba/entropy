@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entropy\Console\Output;
 
 use Entropy\Console\Enum\Color;
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Validation\Assert;
 
 /**
@@ -14,6 +15,11 @@ use Entropy\Validation\Assert;
 final class OutputPrinter
 {
     private bool $isSilent;
+
+    /**
+     * @var Verbosity::*
+     */
+    private int $verbosity = Verbosity::NORMAL;
 
     private OutputColorizer $outputColorizer;
 
@@ -30,14 +36,44 @@ final class OutputPrinter
     }
 
     /**
+     * @param Verbosity::* $verbosity
+     */
+    public function setVerbosity(int $verbosity): void
+    {
+        $this->verbosity = $verbosity;
+    }
+
+    public function isQuiet(): bool
+    {
+        return $this->verbosity === Verbosity::QUIET;
+    }
+
+    public function isVerbose(): bool
+    {
+        return $this->verbosity >= Verbosity::VERBOSE;
+    }
+
+    public function isVeryVerbose(): bool
+    {
+        return $this->verbosity >= Verbosity::VERY_VERBOSE;
+    }
+
+    public function isDebug(): bool
+    {
+        return $this->verbosity >= Verbosity::DEBUG;
+    }
+
+    /**
      * Handle color background and foreground tags in the text
      * e.g. <fg=green>text</>, <bg=red>text</>
      */
     public function writeln(string $text, int $newlineCount = 0): void
     {
-        $coloredText = $this->outputColorizer->colorize($text);
+        if ($this->isQuiet()) {
+            return;
+        }
 
-        $this->write($coloredText . PHP_EOL);
+        $this->printLine($text);
 
         if ($newlineCount !== 0) {
             $this->newline($newlineCount);
@@ -73,7 +109,11 @@ final class OutputPrinter
 
     public function newline(int $count = 1): void
     {
-        $this->write(str_repeat(PHP_EOL, $count));
+        if ($this->isQuiet()) {
+            return;
+        }
+
+        $this->printNewline($count);
     }
 
     /**
@@ -139,10 +179,13 @@ final class OutputPrinter
         $this->writeln($this->outputColorizer->color(' [WARNING] ' . $text, Color::YELLOW));
     }
 
+    /**
+     * Printed even in quiet mode, so failures are never swallowed
+     */
     public function error(string $text): void
     {
-        $this->newline();
-        $this->writeln($this->outputColorizer->color(' [ERROR] ' . $text, Color::RED));
+        $this->printNewline(1);
+        $this->printLine($this->outputColorizer->color(' [ERROR] ' . $text, Color::RED));
     }
 
     /**
@@ -177,5 +220,15 @@ final class OutputPrinter
         }
 
         fwrite(STDOUT, $text);
+    }
+
+    private function printLine(string $text): void
+    {
+        $this->write($this->outputColorizer->colorize($text) . PHP_EOL);
+    }
+
+    private function printNewline(int $count): void
+    {
+        $this->write(str_repeat(PHP_EOL, $count));
     }
 }

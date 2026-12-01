@@ -7,6 +7,7 @@ namespace Entropy\Console\Input;
 use Entropy\Attribute\RelatedTest;
 use Entropy\Console\CommandRegistry;
 use Entropy\Console\Contract\CommandInterface;
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Console\ValueObject\CLIRequest;
 use Entropy\Reflection\ParameterOptionMarkerResolver;
 use Entropy\Reflection\ValueOptionNameResolver;
@@ -19,6 +20,20 @@ use ReflectionMethod;
 #[RelatedTest(InputParserTest::class)]
 final class InputParser
 {
+    /**
+     * Global flags consumed here, never passed to the command
+     *
+     * @var array<string, Verbosity::*>
+     */
+    private const VERBOSITY_FLAGS = [
+        '-q' => Verbosity::QUIET,
+        '--quiet' => Verbosity::QUIET,
+        '-v' => Verbosity::VERBOSE,
+        '--verbose' => Verbosity::VERBOSE,
+        '-vv' => Verbosity::VERY_VERBOSE,
+        '-vvv' => Verbosity::DEBUG,
+    ];
+
     private CommandRegistry $commandRegistry;
 
     public function __construct(CommandRegistry $commandRegistry)
@@ -53,6 +68,7 @@ final class InputParser
 
         $args = [];
         $options = [];
+        $verbosity = null;
         $optionsEnded = false;
 
         while ($argv !== []) {
@@ -61,6 +77,11 @@ final class InputParser
             // "--" ends option parsing; everything after it is a positional argument
             if (! $optionsEnded && $item === '--') {
                 $optionsEnded = true;
+                continue;
+            }
+
+            if (! $optionsEnded && isset(self::VERBOSITY_FLAGS[$item])) {
+                $verbosity = self::VERBOSITY_FLAGS[$item];
                 continue;
             }
 
@@ -128,7 +149,7 @@ final class InputParser
             $args[] = $item;
         }
 
-        return new CLIRequest($command, $args, $options);
+        return new CLIRequest($command, $args, $options, $verbosity);
     }
 
     /**

@@ -7,6 +7,7 @@ namespace Entropy\Tests\Console\ConsoleApplication;
 use Entropy\Console\ConsoleApplication;
 use Entropy\Console\Enum\ExitCode;
 use Entropy\Console\Exception\InvalidCommandException;
+use Entropy\Console\Output\OutputPrinter;
 use Entropy\Container\Container;
 use PHPUnit\Framework\TestCase;
 
@@ -92,5 +93,33 @@ final class ConsoleApplicationTest extends TestCase
 
         $this->assertSame(ExitCode::ERROR, $consoleApplication->run(['entropy', 'list']));
         $this->assertSame(ExitCode::SUCCESS, $consoleApplication->run(['entropy', 'help']));
+    }
+
+    public function testVerbosityFlagSetsOutputPrinterVerbosity(): void
+    {
+        $container = new Container();
+        $container->autodiscover(__DIR__ . '/Fixture/');
+
+        $consoleApplication = $container->make(ConsoleApplication::class);
+
+        $exitCode = $consoleApplication->run(['entropy', '-vvv', '--help']);
+        $this->assertSame(ExitCode::SUCCESS, $exitCode);
+
+        $outputPrinter = $container->make(OutputPrinter::class);
+        $this->assertTrue($outputPrinter->isDebug());
+    }
+
+    public function testQuietFlag(): void
+    {
+        $container = new Container();
+        $container->autodiscover(__DIR__ . '/Fixture/');
+
+        $consoleApplication = $container->make(ConsoleApplication::class);
+
+        $exitCode = $consoleApplication->run(['entropy', '--quiet', '--help']);
+        $this->assertSame(ExitCode::SUCCESS, $exitCode);
+
+        $outputPrinter = $container->make(OutputPrinter::class);
+        $this->assertTrue($outputPrinter->isQuiet());
     }
 }

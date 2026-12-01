@@ -65,6 +65,10 @@ final class ConsoleApplication
     {
         $cliRequest = $this->inputParser->parse($argv);
 
+        if ($cliRequest->getVerbosity() !== null) {
+            $this->outputPrinter->setVerbosity($cliRequest->getVerbosity());
+        }
+
         if ($this->version !== null && array_intersect(['version', 'V'], array_keys($cliRequest->getOptions())) !== []) {
             $this->outputPrinter->writeln($this->version);
             return ExitCode::SUCCESS;

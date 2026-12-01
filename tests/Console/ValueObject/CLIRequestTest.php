@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entropy\Tests\Console\ValueObject;
 
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Console\ValueObject\CLIRequest;
 use PHPUnit\Framework\TestCase;
 
@@ -13,7 +14,7 @@ final class CLIRequestTest extends TestCase
     {
         $cliRequest = new CLIRequest(null, ['tests'], [
             'fix' => true,
-        ]);
+        ], Verbosity::QUIET);
 
         $reinterpreted = $cliRequest->withCommandNameAndPrependedArgument('check', 'src');
 
@@ -22,5 +23,6 @@ final class CLIRequestTest extends TestCase
         $this->assertSame([
             'fix' => true,
         ], $reinterpreted->getOptions());
+        $this->assertSame(Verbosity::QUIET, $reinterpreted->getVerbosity());
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entropy\Console\ValueObject;
 
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Validation\Assert;
 
 /**
@@ -24,17 +25,25 @@ final class CLIRequest
     private array $options;
 
     /**
+     * @var Verbosity::*|null
+     */
+    private ?int $verbosity;
+
+    /**
      * @param mixed[] $arguments
      * @param array<string, mixed> $options
+     * @param Verbosity::*|null $verbosity
      */
     public function __construct(
         ?string $commandName,
         array $arguments = [],
-        array $options = []
+        array $options = [],
+        ?int $verbosity = null
     ) {
         $this->commandName = $commandName;
         $this->arguments = $arguments;
         $this->options = $options;
+        $this->verbosity = $verbosity;
 
         Assert::allString(array_keys($options));
     }
@@ -58,7 +67,7 @@ final class CLIRequest
      */
     public function withCommandNameAndPrependedArgument(string $commandName, string $argument): self
     {
-        return new self($commandName, [$argument, ...$this->arguments], $this->options);
+        return new self($commandName, [$argument, ...$this->arguments], $this->options, $this->verbosity);
     }
 
     /**
@@ -76,6 +85,14 @@ final class CLIRequest
     public function option(string $name, $default = null)
     {
         return $this->options[$name] ?? $default;
+    }
+
+    /**
+     * @return Verbosity::*|null null when no verbosity flag is given
+     */
+    public function getVerbosity(): ?int
+    {
+        return $this->verbosity;
     }
 
     public function isCommandHelp(): bool

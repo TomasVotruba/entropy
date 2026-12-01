@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Entropy\Tests\Console\Input;
 
 use Entropy\Console\CommandRegistry;
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Console\Input\InputParser;
 use Entropy\Tests\Console\Input\Fixture\ProcessCommand;
 use PHPUnit\Framework\TestCase;
@@ -192,5 +193,54 @@ final class InputParserTest extends TestCase
 
         $this->assertSame(['-c'], $cliRequest->getArguments());
         $this->assertSame([], $cliRequest->getOptions());
+    }
+
+    /**
+     * @dataProvider provideVerbosityFlags
+     */
+    public function testVerbosityFlagIsConsumed(string $flag, int $expectedVerbosity): void
+    {
+        $cliRequest = $this->inputParser->parse(['bin/rector', 'process', 'src', $flag]);
+
+        $this->assertSame(['src'], $cliRequest->getArguments());
+        $this->assertSame([], $cliRequest->getOptions());
+        $this->assertSame($expectedVerbosity, $cliRequest->getVerbosity());
+    }
+
+    /**
+     * @return iterable<array{0: string, 1: int}>
+     */
+    public static function provideVerbosityFlags(): iterable
+    {
+        yield ['-q', Verbosity::QUIET];
+        yield ['--quiet', Verbosity::QUIET];
+        yield ['-v', Verbosity::VERBOSE];
+        yield ['--verbose', Verbosity::VERBOSE];
+        yield ['-vv', Verbosity::VERY_VERBOSE];
+        yield ['-vvv', Verbosity::DEBUG];
+    }
+
+    public function testFirstTokenVerbosityFlag(): void
+    {
+        $cliRequest = $this->inputParser->parse(['bin/rector', '-vvv', 'src']);
+
+        $this->assertNull($cliRequest->getCommandName());
+        $this->assertSame(['src'], $cliRequest->getArguments());
+        $this->assertSame(Verbosity::DEBUG, $cliRequest->getVerbosity());
+    }
+
+    public function testNoVerbosityFlag(): void
+    {
+        $cliRequest = $this->inputParser->parse(['bin/rector', 'process', 'src']);
+
+        $this->assertNull($cliRequest->getVerbosity());
+    }
+
+    public function testVerbosityFlagAfterDoubleDashIsArgument(): void
+    {
+        $cliRequest = $this->inputParser->parse(['bin/rector', 'process', '--', '-q']);
+
+        $this->assertSame(['-q'], $cliRequest->getArguments());
+        $this->assertNull($cliRequest->getVerbosity());
     }
 }

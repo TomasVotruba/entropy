@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Entropy\Tests\Console\Output;
 
+use Entropy\Console\Enum\Verbosity;
 use Entropy\Console\Output\OutputColorizer;
 use Entropy\Console\Output\OutputPrinter;
 use PHPUnit\Framework\TestCase;
@@ -56,5 +57,39 @@ final class OutputPrinterTest extends TestCase
         $this->outputPrinter->writeln('second');
 
         $this->assertSame('second' . PHP_EOL, $this->outputPrinter->getRecordedOutput());
+    }
+
+    public function testNormalByDefault(): void
+    {
+        $this->assertFalse($this->outputPrinter->isQuiet());
+        $this->assertFalse($this->outputPrinter->isVerbose());
+        $this->assertFalse($this->outputPrinter->isDebug());
+    }
+
+    public function testQuiet(): void
+    {
+        $this->outputPrinter->setVerbosity(Verbosity::QUIET);
+
+        $this->assertTrue($this->outputPrinter->isQuiet());
+        $this->assertFalse($this->outputPrinter->isVerbose());
+    }
+
+    public function testVeryVerbose(): void
+    {
+        $this->outputPrinter->setVerbosity(Verbosity::VERY_VERBOSE);
+
+        $this->assertTrue($this->outputPrinter->isVerbose());
+        $this->assertTrue($this->outputPrinter->isVeryVerbose());
+        $this->assertFalse($this->outputPrinter->isDebug());
+    }
+
+    public function testDebugIncludesVerbose(): void
+    {
+        $this->outputPrinter->setVerbosity(Verbosity::DEBUG);
+
+        $this->assertFalse($this->outputPrinter->isQuiet());
+        $this->assertTrue($this->outputPrinter->isVerbose());
+        $this->assertTrue($this->outputPrinter->isVeryVerbose());
+        $this->assertTrue($this->outputPrinter->isDebug());
     }
 }
