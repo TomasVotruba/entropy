@@ -84,4 +84,18 @@ final class OutputPrinterTest extends TestCase
 
         $this->assertSame(PHP_EOL . " [OK] first\n\n      third" . PHP_EOL, $this->outputPrinter->getRecordedOutput());
     }
+
+    public function testSetSilent(): void
+    {
+        $script = sprintf(
+            'require %s; $outputPrinter = new %s(new %s()); $outputPrinter->writeln("first"); $outputPrinter->setSilent(true); $outputPrinter->writeln("hidden"); $outputPrinter->setSilent(false); $outputPrinter->writeln("last");',
+            var_export(__DIR__ . '/../../../vendor/autoload.php', true),
+            OutputPrinter::class,
+            OutputColorizer::class
+        );
+
+        $output = shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($script));
+
+        $this->assertSame('first' . PHP_EOL . 'last' . PHP_EOL, $output);
+    }
 }
