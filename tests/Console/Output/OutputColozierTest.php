@@ -47,6 +47,14 @@ final class OutputColozierTest extends TestCase
         yield ['here <bg=yellow>orange</> is', "here \e[43;30m orange \e[0m is"];
         yield ['<options=underscore>Applied checkers:</>', "\e[4mApplied checkers:\e[0m"];
         yield ['<options=bold>1) src/Foo.php</>', "\e[1m1) src/Foo.php\e[0m"];
+        yield ['some <fg=grey>muted</> next', "some \e[90mmuted\e[0m next"];
+
+        // symfony/console style tags
+        yield ['some <info>success</info> next', "some \e[32msuccess\e[0m next"];
+        yield ['some <comment>notice</comment> next', "some \e[33mnotice\e[0m next"];
+        yield ['some <error>failure</error> next', "some \e[31mfailure\e[0m next"];
+        yield ['some <fg=green>success</fg=green> next', "some \e[32msuccess\e[0m next"];
+        yield ['<info>one</info> and <comment>two</comment>', "\e[32mone\e[0m and \e[33mtwo\e[0m"];
 
         yield [
             ' * loading files from "<fg=green>%s</>" remote repository',
