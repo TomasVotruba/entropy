@@ -86,4 +86,21 @@ final class CommandRegistryTest extends TestCase
 
         new CommandRegistry([$clashingCommand, new AliasedFixtureCommand()]);
     }
+
+    public function testDefaultCommandDisablesFuzzyMatching(): void
+    {
+        $this->assertTrue($this->commandRegistry->has('list-checkers'));
+
+        // prefix and typo would match without a default command, here they are arguments of the default command
+        $this->assertFalse($this->commandRegistry->has('list'));
+        $this->assertFalse($this->commandRegistry->has('chekc'));
+    }
+
+    public function testFuzzyMatchingWithoutDefaultCommand(): void
+    {
+        $commandRegistry = new CommandRegistry([new RegularFixtureCommand(), new HiddenFixtureCommand()]);
+
+        $this->assertTrue($commandRegistry->has('list'));
+        $this->assertInstanceOf(RegularFixtureCommand::class, $commandRegistry->get('list'));
+    }
 }
