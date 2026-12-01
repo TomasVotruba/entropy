@@ -87,14 +87,16 @@ final class OutputPrinterTest extends TestCase
 
     public function testSetSilent(): void
     {
-        $script = sprintf(
-            'require %s; $outputPrinter = new %s(new %s()); $outputPrinter->writeln("first"); $outputPrinter->setSilent(true); $outputPrinter->writeln("hidden"); $outputPrinter->setSilent(false); $outputPrinter->writeln("last");',
+        $scriptFile = sys_get_temp_dir() . '/entropy_output_printer_set_silent.php';
+        file_put_contents($scriptFile, sprintf(
+            '<?php require %s; $outputPrinter = new %s(new %s()); $outputPrinter->writeln("first"); $outputPrinter->setSilent(true); $outputPrinter->writeln("hidden"); $outputPrinter->setSilent(false); $outputPrinter->writeln("last");',
             var_export(__DIR__ . '/../../../vendor/autoload.php', true),
             OutputPrinter::class,
             OutputColorizer::class
-        );
+        ));
 
-        $output = shell_exec(escapeshellarg(PHP_BINARY) . ' -r ' . escapeshellarg($script));
+        $output = shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scriptFile));
+        unlink($scriptFile);
 
         $this->assertSame('first' . PHP_EOL . 'last' . PHP_EOL, $output);
     }
