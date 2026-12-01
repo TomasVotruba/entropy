@@ -6,6 +6,8 @@ namespace Entropy\Tests\Console\CommandRegistry;
 
 use Entropy\Console\CommandRegistry;
 use Entropy\Console\Contract\CommandInterface;
+use Entropy\Console\Exception\InvalidCommandException;
+use Entropy\Tests\Console\CommandRegistry\Fixture\AliasedFixtureCommand;
 use Entropy\Tests\Console\CommandRegistry\Fixture\DefaultFixtureCommand;
 use Entropy\Tests\Console\CommandRegistry\Fixture\HiddenFixtureCommand;
 use Entropy\Tests\Console\CommandRegistry\Fixture\RegularFixtureCommand;
@@ -49,5 +51,39 @@ final class CommandRegistryTest extends TestCase
     public function testAllKeepsHiddenCommands(): void
     {
         $this->assertCount(3, $this->commandRegistry->all());
+    }
+
+    public function testAliasResolvesToCommand(): void
+    {
+        $commandRegistry = new CommandRegistry([new AliasedFixtureCommand(), new RegularFixtureCommand()]);
+
+        $this->assertTrue($commandRegistry->has('p'));
+        $this->assertInstanceOf(AliasedFixtureCommand::class, $commandRegistry->get('p'));
+        $this->assertInstanceOf(AliasedFixtureCommand::class, $commandRegistry->get('process'));
+    }
+
+    public function testAliasClashingWithCommandNameThrows(): void
+    {
+        $clashingCommand = new class() implements CommandInterface {
+            public function getName(): string
+            {
+                return 'p';
+            }
+
+            public function getDescription(): string
+            {
+                return 'Clashes with the "p" alias';
+            }
+
+            public function run(): int
+            {
+                return 0;
+            }
+        };
+
+        $this->expectException(InvalidCommandException::class);
+        $this->expectExceptionMessage('Duplicate command commandName: "p"');
+
+        new CommandRegistry([$clashingCommand, new AliasedFixtureCommand()]);
     }
 }
