@@ -57,4 +57,31 @@ final class OutputPrinterTest extends TestCase
 
         $this->assertSame('second' . PHP_EOL, $this->outputPrinter->getRecordedOutput());
     }
+
+    public function testErrorIndentsContinuationLines(): void
+    {
+        $this->outputPrinter->startRecording();
+        $this->outputPrinter->error("Could not process \"src/File08.php\" file, due to:\n\"Syntax error, unexpected ';'\". On line: 3");
+
+        $this->assertSame(
+            PHP_EOL . " [ERROR] Could not process \"src/File08.php\" file, due to:\n         \"Syntax error, unexpected ';'\". On line: 3" . PHP_EOL,
+            $this->outputPrinter->getRecordedOutput()
+        );
+    }
+
+    public function testWarningIndentsContinuationLines(): void
+    {
+        $this->outputPrinter->startRecording();
+        $this->outputPrinter->warning("first\r\nsecond");
+
+        $this->assertSame(PHP_EOL . " [WARNING] first\n           second" . PHP_EOL, $this->outputPrinter->getRecordedOutput());
+    }
+
+    public function testSuccessKeepsEmptyLinesEmpty(): void
+    {
+        $this->outputPrinter->startRecording();
+        $this->outputPrinter->success("first\n\nthird");
+
+        $this->assertSame(PHP_EOL . " [OK] first\n\n      third" . PHP_EOL, $this->outputPrinter->getRecordedOutput());
+    }
 }
