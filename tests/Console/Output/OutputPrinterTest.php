@@ -98,6 +98,7 @@ final class OutputPrinterTest extends TestCase
         $output = shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($scriptFile));
         unlink($scriptFile);
 
-        $this->assertSame('first' . PHP_EOL . 'last' . PHP_EOL, $output);
+        // line endings differ on Windows
+        $this->assertSame("first\nlast\n", str_replace("\r\n", "\n", (string) $output));
     }
 }
