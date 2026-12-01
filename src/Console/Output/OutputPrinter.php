@@ -9,12 +9,17 @@ use Entropy\Validation\Assert;
 
 /**
  * @api used in many ways
+ * @see \Entropy\Tests\Console\Output\OutputPrinterTest
  */
 final class OutputPrinter
 {
     private bool $isSilent;
 
     private OutputColorizer $outputColorizer;
+
+    private bool $isRecording = false;
+
+    private string $recordedOutput = '';
 
     public function __construct(OutputColorizer $outputColorizer)
     {
@@ -30,13 +35,9 @@ final class OutputPrinter
      */
     public function writeln(string $text, int $newlineCount = 0): void
     {
-        if ($this->isSilent) {
-            return;
-        }
-
         $coloredText = $this->outputColorizer->colorize($text);
 
-        fwrite(STDOUT, $coloredText . PHP_EOL);
+        $this->write($coloredText . PHP_EOL);
 
         if ($newlineCount !== 0) {
             $this->newline($newlineCount);
@@ -72,11 +73,28 @@ final class OutputPrinter
 
     public function newline(int $count = 1): void
     {
-        if ($this->isSilent) {
-            return;
-        }
+        $this->write(str_repeat(PHP_EOL, $count));
+    }
 
-        fwrite(STDOUT, str_repeat(PHP_EOL, $count));
+    /**
+     * Collect printed output in memory, works even when silent during unit tests
+     *
+     * @api used in tests
+     */
+    public function startRecording(): void
+    {
+        $this->isRecording = true;
+        $this->recordedOutput = '';
+    }
+
+    /**
+     * Plain text printed since startRecording(), without colors
+     *
+     * @api used in tests
+     */
+    public function getRecordedOutput(): string
+    {
+        return $this->recordedOutput;
     }
 
     /**
@@ -146,5 +164,18 @@ final class OutputPrinter
 
         $answer = trim($answer);
         return $answer === '' ? $default : $answer;
+    }
+
+    private function write(string $text): void
+    {
+        if ($this->isRecording) {
+            $this->recordedOutput .= (string) preg_replace('#\e\[[\d;]*m#', '', $text);
+        }
+
+        if ($this->isSilent) {
+            return;
+        }
+
+        fwrite(STDOUT, $text);
     }
 }
