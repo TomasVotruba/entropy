@@ -12,6 +12,7 @@ use Entropy\Console\Input\InputParser;
 use Entropy\Console\Mapper\CLIRequestMapper;
 use Entropy\Console\Output\CommandHelpFactory;
 use Entropy\Console\Output\HelpPrinter;
+use Entropy\Console\Output\OutputColorizer;
 use Entropy\Console\Output\OutputPrinter;
 use Entropy\Tests\Console\ConsoleApplication\ConsoleApplicationTest;
 use Throwable;
@@ -31,6 +32,8 @@ final class ConsoleApplication
 
     private CLIRequestMapper $cliRequestMapper;
 
+    private OutputColorizer $outputColorizer;
+
     private ?string $version = null;
 
     public function __construct(
@@ -39,7 +42,8 @@ final class ConsoleApplication
         CommandHelpFactory $commandHelpFactory,
         InputParser $inputParser,
         CommandRegistry $commandRegistry,
-        CLIRequestMapper $cliRequestMapper
+        CLIRequestMapper $cliRequestMapper,
+        OutputColorizer $outputColorizer
     ) {
         $this->helpPrinter = $helpPrinter;
         $this->outputPrinter = $outputPrinter;
@@ -47,6 +51,7 @@ final class ConsoleApplication
         $this->inputParser = $inputParser;
         $this->commandRegistry = $commandRegistry;
         $this->cliRequestMapper = $cliRequestMapper;
+        $this->outputColorizer = $outputColorizer;
     }
 
     /**
@@ -64,6 +69,15 @@ final class ConsoleApplication
     public function run(array $argv): int
     {
         $cliRequest = $this->inputParser->parse($argv);
+
+        // "--ansi" forces colors, "--no-ansi" disables them; the latter wins if both are given
+        if ($cliRequest->option('ansi') === true) {
+            $this->outputColorizer->setUseColors(true);
+        }
+
+        if ($cliRequest->option('no-ansi') === true) {
+            $this->outputColorizer->setUseColors(false);
+        }
 
         if ($this->version !== null && array_intersect(['version', 'V'], array_keys($cliRequest->getOptions())) !== []) {
             $this->outputPrinter->writeln($this->version);

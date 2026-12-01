@@ -221,6 +221,8 @@ final class CLIRequestMapperTest extends TestCase
                 // standard global flags handled by the application/output layer
                 'quiet' => true,
                 'help' => true,
+                'ansi' => true,
+                'no-ansi' => true,
             ]
         );
 

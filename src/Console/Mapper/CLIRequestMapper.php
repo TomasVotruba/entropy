@@ -33,6 +33,8 @@ final class CLIRequestMapper
         'h' => true,
         'version' => true,
         'quiet' => true,
+        'ansi' => true,
+        'no-ansi' => true,
     ];
 
     /**

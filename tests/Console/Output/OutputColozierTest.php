@@ -26,6 +26,16 @@ final class OutputColozierTest extends TestCase
         $this->assertSame($expected, $colorized);
     }
 
+    public function testSetUseColors(): void
+    {
+        $this->outputColorizer->setUseColors(false);
+        $this->assertSame('some success', $this->outputColorizer->colorize('some <fg=green>success</>'));
+        $this->assertSame(' OK ', $this->outputColorizer->background('OK', 'green'));
+
+        $this->outputColorizer->setUseColors(true);
+        $this->assertSame("some \e[32msuccess\e[0m", $this->outputColorizer->colorize('some <fg=green>success</>'));
+    }
+
     public function testBackgroundEqualLengthHasEqualVisibleWidth(): void
     {
         $text = '[OK] No errors found.';

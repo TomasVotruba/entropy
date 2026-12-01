@@ -25,6 +25,14 @@ final class OutputColorizer
     }
 
     /**
+     * Override the auto-detection, e.g. on "--ansi" or "--no-ansi"
+     */
+    public function setUseColors(bool $useColors): void
+    {
+        $this->useColors = $useColors;
+    }
+
+    /**
      * @api used in tests
      */
     public function colorize(string $text): string
