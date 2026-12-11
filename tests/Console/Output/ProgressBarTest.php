@@ -57,4 +57,28 @@ final class ProgressBarTest extends TestCase
 
         $this->assertStringContainsString('100%', $this->progressBar->render());
     }
+
+    public function testRendersUnicodeBarOutsideWindows(): void
+    {
+        if (DIRECTORY_SEPARATOR === '\\') {
+            $this->markTestSkipped('Unicode bar is rendered only outside Windows');
+        }
+
+        $this->progressBar->start(2);
+        $this->progressBar->advance();
+
+        $this->assertStringContainsString('[▓▓▓▓▓▓▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░]', $this->progressBar->render());
+    }
+
+    public function testRendersAsciiBarOnWindows(): void
+    {
+        if (DIRECTORY_SEPARATOR !== '\\' || getenv('TERM_PROGRAM') === 'Hyper') {
+            $this->markTestSkipped('ASCII bar is rendered only in Windows console');
+        }
+
+        $this->progressBar->start(2);
+        $this->progressBar->advance();
+
+        $this->assertStringContainsString('[==============--------------]', $this->progressBar->render());
+    }
 }
