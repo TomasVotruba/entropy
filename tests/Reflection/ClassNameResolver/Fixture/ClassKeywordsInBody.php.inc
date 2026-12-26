@@ -13,6 +13,12 @@ final class FirstClass
         $anonymous = new class() {
         };
 
+        $anonymousReadonly = new readonly class extends FirstParent {
+        };
+
+        $anonymousWithAttribute = new #[SomeAttribute] class implements SomeContract {
+        };
+
         return [self::class, $class, 'trait InString', $anonymous];
     }
 }
