@@ -309,11 +309,11 @@ class Container
 
     private function warmUpInstanceServices(string $contractClass): void
     {
-        // warm up both factory-backed services and bare-registered classes of the contract
-        $knownClasses = [...array_keys($this->serviceFactories), ...array_keys($this->registeredClasses)];
+        // warm up both factory-backed services and bare-registered classes of the contract, not built yet
+        $missingClasses = array_diff_key($this->serviceFactories + $this->registeredClasses, $this->instances);
 
-        foreach ($knownClasses as $knownClass) {
-            // cheaper than is_a(), so check it first
+        foreach (array_keys($missingClasses) as $knownClass) {
+            // built meanwhile, as a dependency of a previous one
             if (isset($this->instances[$knownClass])) {
                 continue;
             }

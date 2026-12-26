@@ -44,12 +44,12 @@ final class ClassNameResolver
             return [];
         }
 
-        $lastKeywordLine = self::resolveLastKeywordLine($code);
-        if ($lastKeywordLine === null) {
+        $declarationsCode = self::cutAfterLastDeclaration($code);
+        if ($declarationsCode === null) {
             return [];
         }
 
-        $tokens = token_get_all($code);
+        $tokens = token_get_all($declarationsCode);
 
         // T_ENUM exists on PHP 8.1+, T_NAME_QUALIFIED on PHP 8.0+
         $enumTokenId = defined('T_ENUM') ? T_ENUM : null;
@@ -65,16 +65,7 @@ final class ClassNameResolver
         foreach ($tokens as $i => $token) {
             $id = $token[0];
 
-            if ($id === T_WHITESPACE) {
-                // nothing can be declared past this line, skip the class body
-                if ($token[2] > $lastKeywordLine) {
-                    break;
-                }
-
-                continue;
-            }
-
-            if ($id === T_COMMENT || $id === T_DOC_COMMENT) {
+            if (in_array($id, [T_WHITESPACE, T_COMMENT, T_DOC_COMMENT], true)) {
                 continue;
             }
 
@@ -103,10 +94,10 @@ final class ClassNameResolver
     }
 
     /**
-     * Line of the last word that could declare a class-like; may also match a comment or a string,
-     * tokens decide that later. Null when there is none.
+     * Code up to the "{" after the last word that could declare a class-like, so the class body is never
+     * tokenized. The word may also be in a comment or a string, tokens decide that later. Null when there is none.
      */
-    private static function resolveLastKeywordLine(string $code): ?int
+    private static function cutAfterLastDeclaration(string $code): ?string
     {
         // "$class" and "::class" never declare anything
         $pattern = '/(?<![\w$]|::)(?:class|interface|trait|enum)\b/i';
@@ -115,8 +106,9 @@ final class ClassNameResolver
         }
 
         $lastMatch = end($matches[0]);
+        $bracePosition = strpos($code, '{', $lastMatch[1]);
 
-        return 1 + (int) preg_match_all('/\r\n?|\n/', substr($code, 0, $lastMatch[1]));
+        return $bracePosition === false ? $code : substr($code, 0, $bracePosition + 1);
     }
 
     /**
