@@ -10,6 +10,7 @@ use Entropy\Console\Exception\InvalidCommandException;
 use Entropy\Console\ValueObject\Argument;
 use Entropy\Console\ValueObject\ArgumentsAndOptions;
 use Entropy\Console\ValueObject\Option;
+use Entropy\Reflection\OptionNameResolver;
 use Entropy\Reflection\ParameterDescriptionResolver;
 use Entropy\Reflection\ParameterOptionMarkerResolver;
 use Entropy\Tests\Console\Mapper\CommandRunParametersMapperTest;
@@ -69,13 +70,8 @@ final class CommandRunParametersMapper
             if ($key === 0 && ! $isExplicitOption && in_array($parameterType, ['string', 'array'], true)) {
                 $arguments[] = new Argument($parameterName, $description, $acceptsMultipleValue);
             } else {
-                // correct plural argumen to singular --option name
-                if ($acceptsMultipleValue && str_ends_with($parameterName, 's')) {
-                    $parameterName = substr($parameterName, 0, -1);
-                }
-
                 $options[] = new Option(
-                    $parameterName,
+                    OptionNameResolver::resolve($reflectionParameter),
                     $parameterType,
                     $description,
                     $acceptsMultipleValue,

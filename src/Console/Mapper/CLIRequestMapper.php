@@ -8,12 +8,12 @@ use Entropy\Attribute\RelatedTest;
 use Entropy\Console\Contract\CommandInterface;
 use Entropy\Console\Exception\ConsoleInputMappingException;
 use Entropy\Console\ValueObject\CLIRequest;
+use Entropy\Reflection\OptionNameResolver;
 use Entropy\Reflection\ParameterOptionMarkerResolver;
 use Entropy\Tests\Console\Mapper\CLIRequestMapperTest;
 use Entropy\Validation\Assert;
 use ReflectionMethod;
 use ReflectionNamedType;
-use ReflectionParameter;
 use ReflectionType;
 
 /**
@@ -61,13 +61,7 @@ final class CLIRequestMapper
 
             $isBool = $type instanceof ReflectionNamedType && $type->getName() === 'bool';
 
-            // option name: dryRun → dry-run
-            $optionName = $this->camelToKebab($name);
-
-            // enable singular --option to parameter plural $options
-            if ($key !== 0 && $this->isArrayType($reflectionParameter, $type) && str_ends_with($optionName, 's')) {
-                $optionName = substr($optionName, 0, -1);
-            }
+            $optionName = OptionNameResolver::resolve($reflectionParameter);
 
             // 1) Options always win (if present)
             if (array_key_exists($optionName, $options)) {
@@ -126,7 +120,7 @@ final class CLIRequestMapper
             }
 
             // 3) array-typed param: consume all remaining positionals into a single array argument
-            if ($this->isArrayType($reflectionParameter, $type)) {
+            if (OptionNameResolver::isArray($reflectionParameter)) {
                 $remaining = array_slice($positionals, $positionIndex);
                 $positionIndex = count($positionals);
 
@@ -193,21 +187,6 @@ final class CLIRequestMapper
         }
 
         return $args;
-    }
-
-    private function camelToKebab(string $name): string
-    {
-        return strtolower((string) preg_replace('/[A-Z]/', '-$0', $name));
-    }
-
-    private function isArrayType(ReflectionParameter $reflectionParameter, ?ReflectionType $reflectionType): bool
-    {
-        // variadic is handled separately; here we only mean "one param that receives many values"
-        if ($reflectionParameter->isVariadic()) {
-            return false;
-        }
-
-        return $reflectionType instanceof ReflectionNamedType && $reflectionType->getName() === 'array';
     }
 
     /**

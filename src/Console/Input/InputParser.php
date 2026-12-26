@@ -8,6 +8,7 @@ use Entropy\Attribute\RelatedTest;
 use Entropy\Console\CommandRegistry;
 use Entropy\Console\Contract\CommandInterface;
 use Entropy\Console\ValueObject\CLIRequest;
+use Entropy\Reflection\OptionNameResolver;
 use Entropy\Reflection\ParameterOptionMarkerResolver;
 use Entropy\Reflection\ValueOptionNameResolver;
 use Entropy\Tests\Console\Input\InputParserTest;
@@ -97,7 +98,8 @@ final class InputParser
                     continue;
                 }
 
-                if (is_numeric($value)) {
+                // a repeatable array option collects numeric values too
+                if (is_numeric($value) && ! ($valueOptionNames[$name] ?? false)) {
                     $options[$name] = $value;
                     continue;
                 }
@@ -153,10 +155,16 @@ final class InputParser
      */
     private function resolveShortAliases(ReflectionMethod $reflectionMethod): array
     {
+        $optionNames = [];
+        foreach ($reflectionMethod->getParameters() as $reflectionParameter) {
+            $optionNames[$reflectionParameter->getName()] = OptionNameResolver::resolve($reflectionParameter);
+        }
+
         $shortAliases = [];
         foreach (ParameterOptionMarkerResolver::resolveShortAliases($reflectionMethod) as $shortName => $paramName) {
-            // dryRun → dry-run
-            $shortAliases[$shortName] = strtolower((string) preg_replace('/[A-Z]/', '-$0', $paramName));
+            if (isset($optionNames[$paramName])) {
+                $shortAliases[$shortName] = $optionNames[$paramName];
+            }
         }
 
         return $shortAliases;

@@ -7,6 +7,7 @@ namespace Entropy\Tests\Console\Input;
 use Entropy\Console\CommandRegistry;
 use Entropy\Console\Input\InputParser;
 use Entropy\Tests\Console\Input\Fixture\ProcessCommand;
+use Entropy\Tests\Console\Input\Fixture\RepeatedOptionCommand;
 use PHPUnit\Framework\TestCase;
 
 final class InputParserTest extends TestCase
@@ -192,5 +193,19 @@ final class InputParserTest extends TestCase
 
         $this->assertSame(['-c'], $cliRequest->getArguments());
         $this->assertSame([], $cliRequest->getOptions());
+    }
+
+    public function testRepeatedNumericOption(): void
+    {
+        $inputParser = new InputParser(new CommandRegistry([new RepeatedOptionCommand()]));
+        $cliRequest = $inputParser->parse(
+            ['bin', 'repeated-option', '--level=1', '--level', '2', '-l', 'max', '--limit=5', '--limit=6']
+        );
+
+        $this->assertSame([
+            'level' => ['1', '2', 'max'],
+            // scalar parameter keeps the last value
+            'limit' => '6',
+        ], $cliRequest->getOptions());
     }
 }

@@ -17,12 +17,12 @@ final class ValueOptionNameResolverTest extends TestCase
 
         $valueOptionNames = ValueOptionNameResolver::resolve($reflectionMethod);
 
-        // bool flags "clear-cache" and "fix" are excluded; plural array is singularised
+        // bool flags "clear-cache" and "fix" are excluded; plural array is singularised and collects many values
         $this->assertSame([
             'paths' => true,
             'skip-file' => true,
-            'config' => true,
-            'limit' => true,
+            'config' => false,
+            'limit' => false,
         ], $valueOptionNames);
     }
 }
