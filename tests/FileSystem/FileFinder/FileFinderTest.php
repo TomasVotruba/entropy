@@ -16,6 +16,24 @@ final class FileFinderTest extends TestCase
         $this->assertCount(2, $phpFiles);
     }
 
+    public function testFindPhpFilesIsSortedAndSkipsNonServices(): void
+    {
+        $directory = __DIR__ . '/../../Container/Autodiscovery/Fixture/project-with-value-objects/src';
+
+        $relativePaths = array_map(
+            static fn (string $filePath): string => str_replace('\\', '/', substr($filePath, strlen($directory) + 1)),
+            FileFinder::findPhpFiles($directory)
+        );
+
+        // no "Enum" nor "ValueObject" files
+        $this->assertSame([
+            'Command/OtherCommand.php',
+            'Contract/ServiceTypeInterface.php',
+            'Contract/SomeContract.php',
+            'ServiceType/SomeServiceType.php',
+        ], $relativePaths);
+    }
+
     public function testFind(): void
     {
         $fileInfos = FileFinder::find([__DIR__ . '/Fixture/some-dir']);

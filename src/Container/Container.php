@@ -5,8 +5,6 @@ declare(strict_types=1);
 namespace Entropy\Container;
 
 use Entropy\Attribute\RelatedTest;
-use Entropy\Console\CommandRegistry;
-use Entropy\Console\Contract\CommandInterface;
 use Entropy\Container\Exception\CreateServiceException;
 use Entropy\Container\Exception\RegisterServiceException;
 use Entropy\Reflection\ParameterTypesResolver;
@@ -70,15 +68,6 @@ class Container
     private int $resolutionDepth = 0;
 
     private bool $isDraining = false;
-
-    public function __construct()
-    {
-        // setup default console service
-        $this->service(CommandRegistry::class, function (Container $container): CommandRegistry {
-            $commands = $container->findByContract(CommandInterface::class);
-            return new CommandRegistry($commands);
-        });
-    }
 
     /**
      * Register service from provided directory

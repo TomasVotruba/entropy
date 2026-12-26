@@ -96,6 +96,9 @@ final class FileFinder
             $files[] = $fileInfo->getPathname();
         }
 
+        // the filesystem order differs between machines
+        sort($files);
+
         return $files;
     }
 
@@ -112,10 +115,12 @@ final class FileFinder
 
     private static function isNonService(SplFileInfo $fileInfo): bool
     {
-        if (str_contains($fileInfo->getPathname(), '/ValueObject/')) {
+        // Windows uses backslashes
+        $filePath = str_replace('\\', '/', $fileInfo->getPathname());
+        if (str_contains($filePath, '/ValueObject/')) {
             return true;
         }
 
-        return str_contains($fileInfo->getPathname(), '/Enum/');
+        return str_contains($filePath, '/Enum/');
     }
 }
