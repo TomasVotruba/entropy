@@ -28,6 +28,12 @@ final class ClassNameResolverTest extends TestCase
         $this->assertSame(['App\SomeNamespace\SomeClass'], $classNames);
     }
 
+    public function testSkipNonDeclarations(): void
+    {
+        $classNames = ClassNameResolver::resolveNamesFromFilePath(__DIR__ . '/Fixture/ClassKeywordsInBody.php.inc');
+        $this->assertSame(['App\SomeNamespace\FirstClass', 'App\SomeNamespace\LastTrait'], $classNames);
+    }
+
     public function testResolveNamesMultiple(): void
     {
         $classNames = ClassNameResolver::resolveNamesFromFilePath(__DIR__ . '/Fixture/TwoClasses.php.inc');

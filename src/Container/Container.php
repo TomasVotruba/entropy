@@ -246,14 +246,16 @@ class Container
     {
         $this->warmUpInstanceServices($contractClass);
 
-        $matches = array_filter(
-            $this->instances,
-            fn (object $instance): bool => $instance instanceof $contractClass
-        );
-
         // return a plain 0-indexed list; class-string keys would turn a variadic spread
         // (e.g. new Traverser(...$services)) into named arguments
-        return array_values($matches);
+        $matches = [];
+        foreach ($this->instances as $instance) {
+            if ($instance instanceof $contractClass) {
+                $matches[] = $instance;
+            }
+        }
+
+        return $matches;
     }
 
     /**
@@ -311,11 +313,12 @@ class Container
         $knownClasses = [...array_keys($this->serviceFactories), ...array_keys($this->registeredClasses)];
 
         foreach ($knownClasses as $knownClass) {
-            if (! is_a($knownClass, $contractClass, true)) {
+            // cheaper than is_a(), so check it first
+            if (isset($this->instances[$knownClass])) {
                 continue;
             }
 
-            if (isset($this->instances[$knownClass])) {
+            if (! is_a($knownClass, $contractClass, true)) {
                 continue;
             }
 
