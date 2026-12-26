@@ -29,40 +29,46 @@ final class OutputColorizer
      */
     public function colorize(string $text): string
     {
+        // no tags, nothing to do
+        if (! str_contains($text, '<')) {
+            return $text;
+        }
+
         $text = $this->normalizeSymfonyTags($text);
 
         // foreground colors: <fg=green>text</>
-        if (preg_match_all('#<fg=(green|yellow|red|cyan|grey)>(.*?)</>#su', $text, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $text = str_replace($match[0], $this->color($match[2], $match[1]), $text);
-            }
-        }
+        $text = preg_replace_callback(
+            '#<fg=(green|yellow|red|cyan|grey)>(.*?)</>#su',
+            fn (array $match): string => $this->color($match[2], $match[1]),
+            $text
+        ) ?? $text;
 
         // background colors: <bg=green>text</>
-        if (preg_match_all('#<bg=(green|yellow|red|cyan)>(.*?)</>#su', $text, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $content = $match[2];
-                $color = $match[1];
+        if (str_contains($text, '<bg=')) {
+            $text = preg_replace_callback(
+                '#<bg=(green|yellow|red|cyan)>(.*?)</>#su',
+                fn (array $match): string => $this->background($match[2], $match[1]),
+                $text
+            ) ?? $text;
+        }
 
-                $text = str_replace($match[0], $this->background($content, $color), $text);
-            }
+        if (! str_contains($text, '<options=')) {
+            return $text;
         }
 
         // underscore: <options=underscore>text</>
-        if (preg_match_all('#<options=underscore>(.*?)</>#su', $text, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $text = str_replace($match[0], $this->underscore($match[1]), $text);
-            }
-        }
+        $text = preg_replace_callback(
+            '#<options=underscore>(.*?)</>#su',
+            fn (array $match): string => $this->underscore($match[1]),
+            $text
+        ) ?? $text;
 
         // bold: <options=bold>text</>
-        if (preg_match_all('#<options=bold>(.*?)</>#su', $text, $matches, PREG_SET_ORDER)) {
-            foreach ($matches as $match) {
-                $text = str_replace($match[0], $this->bold($match[1]), $text);
-            }
-        }
-
-        return $text;
+        return preg_replace_callback(
+            '#<options=bold>(.*?)</>#su',
+            fn (array $match): string => $this->bold($match[1]),
+            $text
+        ) ?? $text;
     }
 
     /**

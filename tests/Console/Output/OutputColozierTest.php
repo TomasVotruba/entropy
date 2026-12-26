@@ -49,6 +49,10 @@ final class OutputColozierTest extends TestCase
         yield ['<options=bold>1) src/Foo.php</>', "\e[1m1) src/Foo.php\e[0m"];
         yield ['some <fg=grey>muted</> next', "some \e[90mmuted\e[0m next"];
 
+        yield ['no tags at all', 'no tags at all'];
+        yield ['same <fg=red>x</> and <fg=red>x</>', "same \e[31mx\e[0m and \e[31mx\e[0m"];
+        yield ['<fg=red>x</> <bg=red>y</> <options=bold>z</>', "\e[31mx\e[0m \e[41;30m y \e[0m \e[1mz\e[0m"];
+
         // symfony/console style tags
         yield ['some <info>success</info> next', "some \e[32msuccess\e[0m next"];
         yield ['some <comment>notice</comment> next', "some \e[33mnotice\e[0m next"];
