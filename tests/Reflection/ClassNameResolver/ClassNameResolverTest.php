@@ -39,4 +39,19 @@ final class ClassNameResolverTest extends TestCase
         $classNames = ClassNameResolver::resolveNamesFromFilePath(__DIR__ . '/Fixture/TwoClasses.php.inc');
         $this->assertSame(['App\SomeNamespace\FirstClass', 'App\SomeNamespace\SecondClass'], $classNames);
     }
+
+    /**
+     * PHP_CodeSniffer defines the missing token constants as strings
+     *
+     * @requires PHP < 8.0
+     * @runInSeparateProcess
+     */
+    public function testPolyfilledTokenConstants(): void
+    {
+        define('T_NAME_QUALIFIED', 'PHPCS_T_NAME_QUALIFIED');
+        define('T_ENUM', 'PHPCS_T_ENUM');
+
+        $classNames = ClassNameResolver::resolveNamesFromFilePath(__DIR__ . '/Fixture/SomeClass.php');
+        $this->assertSame(['App\SomeNamespace\SomeClass'], $classNames);
+    }
 }
